@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise with Love!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+       
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+       
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+       
+        h1 {
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+       
+        .screen {
+            display: none;
+        }
+       
+        .active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+       
+        .surprise-box {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            margin: 20px auto;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+       
+        .surprise-box:hover {
+            transform: scale(1.05);
+        }
+       
+        .surprise-box span {
+            font-size: 24px;
+            color: white;
+            font-weight: bold;
+        }
+       
+        .btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+       
+        .btn:hover {
+            background: #ff4f4f;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+       
+        .message {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #ff6b6b;
+        }
+       
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+       
+        .input-field:focus {
+            border-color: #ff6b6b;
+            outline: none;
+        }
+       
+        .birthday-cake {
+            font-size: 50px;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+       
+        .watermark {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.3);
+        }
+       
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ff6b6b;
+            opacity: 0.7;
+            animation: fall linear forwards;
+        }
+       
+        /* Game Styles */
+        .game-container {
+            margin: 20px 0;
+        }
+       
+        .love-meter {
+            height: 30px;
+            background: #eee;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+       
+        .love-progress {
+            height: 100%;
+            background: linear-gradient(to right, #ff6b6b, #ff9a9e);
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 15px;
+        }
+       
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+       
+        .memory-card {
+            height: 80px;
+            background: #ff6b6b;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 24px;
+            color: transparent;
+            transition: all 0.3s;
+        }
+       
+        .memory-card.flipped {
+            background: #fad0c4;
+            color: #ff6b6b;
+            transform: rotateY(180deg);
+        }
+       
+        .compatibility-result {
+            font-size: 24px;
+            color: #ff6b6b;
+            margin: 15px 0;
+        }
+       
+        .love-letter {
+            background: #fff;
+            border: 2px solid #ff6b6b;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            position: relative;
+        }
+       
+        .love-letter:before {
+            content: '"';
+            font-size: 60px;
+            color: #ff6b6b;
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            opacity: 0.3;
+        }
+       
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+       
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+       
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+       
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+       
+        .heart {
+            color: #ff6b6b;
+            animation: heartbeat 1.5s infinite;
+            display: inline-block;
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Screen 1: Welcome -->
+        <div class="screen active" id="screen1">
+            <h1>I have surprise for Youuu !</h1>
+            <p>Click on The BOX!</p>
+            <div class="surprise-box" onclick="nextScreen(2)">
+                <span>🎁</span>
+            </div>
+        </div>
+       
+        <!-- Screen 2: Name Input -->
+        <div class="screen" id="screen2">
+            <h1>Hi there! 🌤</h1>
+            <p>Enter your name to continue</p>
+            <input type="text" class="input-field" id="userName" placeholder="Your name">
+            <button class="btn" onclick="processName()">Continue</button>
+        </div>
+       
+        <!-- Screen 3: Birthday Message -->
+        <div class="screen" id="screen3">
+            <h1>Happy Birthday, <span id="nameDisplay">Friend</span>! 🌤</h1>
+            <div class="birthday-cake">🎂</div>
+            <div class="message">
+                <p>You're getting older, hehe ><</p>
+                <p>Hope you have a long life filled with joy! 😊❤️</p>
+                <p>Let's play some couple games!</p>
+            </div>
+            <button class="btn" onclick="nextScreen(4)">Play Games! 🎮</button>
+        </div>
+       
+        <!-- Screen 4: Love Meter Game -->
+        <div class="screen" id="screen4">
+            <h1>Love Meter Game 💖</h1>
+            <div class="message">
+                <p>Click the heart to measure your love compatibility!</p>
+            </div>
+           
+            <div class="game-container">
+                <div style="font-size: 40px; cursor: pointer;" onclick="calculateCompatibility()">💖</div>
+                <div class="love-meter">
+                    <div class="love-progress" id="loveProgress"></div>
+                </div>
+                <div class="compatibility-result" id="compatibilityResult"></div>
+            </div>
+           
+            <button class="btn" onclick="nextScreen(5)">Next Game →</button>
+        </div>
+       
+        <!-- Screen 5: Memory Game -->
+        <div class="screen" id="screen5">
+            <h1>Couple Memory Game 🧠</h1>
+            <div class="message">
+                <p>Find all matching pairs to reveal a secret message!</p>
+            </div>
+           
+            <div class="memory-game" id="memoryGame">
+                <!-- Cards will be generated by JavaScript -->
+            </div>
+           
+            <div id="memoryMessage" style="margin: 15px 0; font-weight: bold; color: #ff6b6b;"></div>
+           
+            <button class="btn" onclick="nextScreen(6)" id="nextGameBtn" style="display: none;">See Love Letter 💌</button>
+        </div>
+       
+        <!-- Screen 6: Love Letter -->
+        <div class="screen" id="screen6">
+            <h1>For My Special One <span class="heart">❤️</span></h1>
+           
+            <div class="love-letter">
+                <p>My Dearest <span id="letterName">Sweetheart</span>,</p>
+                <p>On this special day, I want you to know how much you mean to me. Your smile brightens my darkest days, and your love fills my heart with joy.</p>
+                <p>Every moment with you is a treasure I cherish deeply. Through all seasons, my love for you only grows stronger.</p>
+                <p>Happy Birthday to the most amazing person in my life! May our journey together continue to be filled with laughter, love, and beautiful memories.</p>
+                <p>Forever yours,</p>
+                <p>Your Navneet</p>
+            </div>
+           
+            <div class="birthday-cake">🎂</div>
+           
+            <button class="btn" onclick="createConfetti()">Celebrate! 🎉</button>
+        </div>
+       
+        <div class="watermark">@_nayannn_x | Instagram</div>
+    </div>
+
+    <script>
+        // Screen navigation
+        function nextScreen(screenNumber) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+           
+            // Show the requested screen
+            document.getElementById('screen' + screenNumber).classList.add('active');
+           
+            // If going to screen 2, focus on the input field
+            if (screenNumber === 2) {
+                setTimeout(() => {
+                    document.getElementById('userName').focus();
+                }, 500);
+            }
+           
+            // If going to screen 5, initialize the memory game
+            if (screenNumber === 5) {
+                setTimeout(initializeMemoryGame, 500);
+            }
+        }
+       
+        // Process name input
+        function processName() {
+            const name = document.getElementById('userName').value.trim();
+           
+            if (name === '') {
+                alert('Please enter your name first!');
+                return;
+            }
+           
+            // Display the name in the next screen
+            document.getElementById('nameDisplay').textContent = name;
+            document.getElementById('letterName').textContent = name;
+           
+            // Move to the next screen
+            nextScreen(3);
+        }
+       
+        // Love meter game
+        function calculateCompatibility() {
+            const compatibility = Math.floor(Math.random() * 41) + 60; // 60-100%
+            document.getElementById('loveProgress').style.width = compatibility + '%';
+            document.getElementById('compatibilityResult').textContent = compatibility + '% Compatibility! Perfect Match! 💑';
+           
+            // Create some celebration confetti
+            createConfetti();
+        }
+       
+        // Memory game
+        function initializeMemoryGame() {
+            const memoryGame = document.getElementById('memoryGame');
+            memoryGame.innerHTML = '';
+           
+            const symbols = ['❤️', '💕', '💑', '🌹', '💍', '💞', '🥰', '😘'];
+            const cards = [...symbols, ...symbols];
+           
+            // Shuffle cards
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+           
+            // Create card elements
+            cards.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.classList.add('memory-card');
+                card.dataset.symbol = symbol;
+                card.dataset.index = index;
+                card.textContent = symbol;
+                card.addEventListener('click', flipCard);
+                memoryGame.appendChild(card);
+            });
+           
+            // Reset game state
+            memoryGame.dataset.flippedCards = '0';
+            memoryGame.dataset.firstCard = null;
+            memoryGame.dataset.secondCard = null;
+            memoryGame.dataset.lockBoard = false;
+            document.getElementById('memoryMessage').textContent = 'Find all matching pairs!';
+            document.getElementById('nextGameBtn').style.display = 'none';
+        }
+       
+        let hasFlippedCard = false;
+        let lockBoard = false;
+        let firstCard, secondCard;
+        let matchedPairs = 0;
+       
+        function flipCard() {
+            if (lockBoard) return;
+            if (this === firstCard) return;
+           
+            this.classList.add('flipped');
+           
+            if (!hasFlippedCard) {
+                // First click
+                hasFlippedCard = true;
+                firstCard = this;
+                return;
+            }
+           
+            // Second click
+            secondCard = this;
+            checkForMatch();
+        }
+       
+        function checkForMatch() {
+            let isMatch = firstCard.dataset.symbol === secondCard.dataset.symbol;
+           
+            if (isMatch) {
+                disableCards();
+                matchedPairs++;
+               
+                if (matchedPairs === 8) {
+                    document.getElementById('memoryMessage').textContent = 'You found all pairs! Our love is complete! 💖';
+                    document.getElementById('nextGameBtn').style.display = 'block';
+                    createConfetti();
+                }
+            } else {
+                unflipCards();
+            }
+        }
+       
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            resetBoard();
+        }
+       
+        function unflipCards() {
+            lockBoard = true;
+           
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                resetBoard();
+            }, 1000);
+        }
+       
+        function resetBoard() {
+            [hasFlippedCard, lockBoard] = [false, false];
+            [firstCard, secondCard] = [null, null];
+        }
+       
+        // Confetti effect
+        function createConfetti() {
+            // Create 50 pieces of confetti
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+               
+                // Random position
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+               
+                // Random color
+                const colors = ['#ff6b6b', '#ffce54', '#4fc1e9', '#a0d568', '#ac92ec'];
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+               
+                // Random size
+                const size = Math.random() * 10 + 5;
+                confetti.style.width = size + 'px';
+                confetti.style.height = size + 'px';
+               
+                // Random animation duration
+                confetti.style.animationDuration = Math.random() * 3 + 2 + 's';
+               
+                document.body.appendChild(confetti);
+               
+                // Remove confetti after animation completes
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+       
+        // Allow pressing Enter in the name field
+        document.getElementById('userName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                processName();
+            }
+        });
+    </script>
+</body>
+</html>
